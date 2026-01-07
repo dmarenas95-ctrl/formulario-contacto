@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulario de Contacto</title>
+
+  <!-- Tipografía -->
+  <link href="https://fonts.googleapis.com/css?family=Raleway:400,300,600" rel="stylesheet">
+
+  <!-- ESTILOS -->
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 20px;
+    }
+
+    form {
+      max-width: 600px;
+      margin: 20px auto;
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 16px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    textarea {
+      height: 150px;
+      resize: vertical;
+    }
+
+    input[type="submit"] {
+      background-color: #4d95d8;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    input[type="submit"]:hover {
+      background-color: #398ab9;
+    }
+
+    .cajaImg {
+      position: fixed;
+      right: 5%;
+      bottom: 0;
+      transform: scale(1.2);
+    }
+
+    #confirmationMessage {
+      display: none;
+      color: green;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOGO -->
+  <center>
+    <img src="logo.png" height="150" alt="Logo principal">
+  </center>
+
+  <!-- TEXTO -->
+  <center>
+    <h3>Salmo 46:1 NVI</h3>
+    <p>Dios es nuestro refugio y nuestra fortaleza,</p>
+    <p>nuestra segura ayuda en momentos de angustia.</p>
+  </center>
+
+  <!-- FORMULARIO -->
+  <form id="contactForm">
+    <label>Nombre</label>
+    <input type="text" id="nombre" required>
+
+    <label>Celular</label>
+    <input type="tel" id="celular" required>
+
+    <label>Dirección</label>
+    <input type="text" id="direccion" required>
+
+    <label>Ciudad</label>
+    <input type="text" id="ciudad" required>
+
+    <label>País</label>
+    <input type="text" id="pais" required>
+
+    <label>Mensaje</label>
+    <textarea id="mensaje" required></textarea>
+
+    <input type="submit" value="Enviar mensaje">
+
+    <p id="confirmationMessage">✅ ¡Formulario enviado correctamente!</p>
+  </form>
+
+  <!-- IMAGEN DECORATIVA -->
+  <div class="cajaImg">
+    <img src="Personaje.png" width="120" alt="Personaje">
+  </div>
+
+  <!-- EMAILJS -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <!-- SCRIPT -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      // CONFIGURACIÓN
+      const API_URL = "https://contactos-b463.restdb.io/rest/contactos";
+      const API_KEY = "68fd0c287f34edb996200bf9";
+
+      const SERVICE_ID = "service_7e6l535";
+      const TEMPLATE_ID = "template_agfq6zv";
+      const PUBLIC_KEY = "wfCPKpEyOMbArFcW8";
+
+      emailjs.init({ publicKey: PUBLIC_KEY });
+
+      const form = document.getElementById("contactForm");
+      const confirmation = document.getElementById("confirmationMessage");
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const datos = {
+          nombre: nombre.value,
+          celular: celular.value,
+          direccion: direccion.value,
+          ciudad: ciudad.value,
+          pais: pais.value,
+          mensaje: mensaje.value
+        };
+
+        // Guardar en RestDB (NO bloquea)
+        fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-apikey": API_KEY
+          },
+          body: JSON.stringify(datos)
+        }).catch(err => console.warn("RestDB falló:", err));
+
+        // Enviar correo
+        emailjs.send(SERVICE_ID, TEMPLATE_ID, datos)
+          .then(() => {
+            confirmation.style.display = "block";
+            form.reset();
+          })
+          .catch(err => {
+            alert("❌ Error al enviar el correo");
+            console.error(err);
+          });
+      });
+    });
+  </script>
+
+</body>
+</html>
